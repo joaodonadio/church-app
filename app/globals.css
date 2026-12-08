@@ -1,0 +1,184 @@
+@import "tailwindcss";
+
+/* ── Tokens ─────────────────────────────────────────────────────────────
+   Paleta do protótipo (Landing.dc.html). --tempo* é reescrito pelo script
+   inline do layout conforme o tempo litúrgico do dia. */
+:root {
+  --tempo: #7b4fb8;
+  --tempo-soft: #cdb8f0;
+  --tempo-ink: #ffffff;
+}
+
+@theme {
+  --color-bg: #0c0a08;
+  --color-bg-2: #120e0b;
+  --color-card: #17120e;
+  --color-ink: #f3ede4;
+  --color-ink-strong: #fbf6ee;
+  --color-ink-warm: #f7f1e8;
+  --color-cream: #f6e5c4;
+  --color-muted: #cfc5b8;
+  --color-muted-2: #bdb2a4;
+  --color-subtle: #a89c8e;
+  --color-faint: #9c9184;
+  --color-label: #e6ddd0;
+  --color-line: rgb(255 240 220 / 0.14);
+  --color-live: #e5534b;
+  --color-tempo: var(--tempo);
+  --color-tempo-soft: var(--tempo-soft);
+  --color-tempo-ink: var(--tempo-ink);
+
+  --font-serif: var(--font-instrument), "Instrument Serif", Georgia, serif;
+  --font-sans: var(--font-hanken), "Hanken Grotesk", system-ui, sans-serif;
+  --font-mono: var(--font-plex), "IBM Plex Mono", ui-monospace, monospace;
+
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-card: cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+
+/* Estilos base numa camada, para as classes utilitárias do Tailwind vencerem */
+@layer base {
+  html,
+  body {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-ink);
+  }
+  html {
+    scroll-behavior: auto;
+  }
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  a {
+    color: var(--tempo-soft);
+    text-decoration: none;
+  }
+  a:hover {
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--tempo-soft);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: var(--tempo);
+    color: #fff;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Rótulo técnico (IBM Plex Mono, caixa alta) */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--tempo-soft);
+}
+
+/* Barra de rolagem fina das fileiras */
+.row-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #3a2f26 transparent;
+}
+
+/* Link "pular para o conteúdo" */
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--tempo);
+  color: var(--tempo-ink);
+  font-weight: 600;
+}
+.skip-link:focus {
+  top: 12px;
+}
+
+/* ── Herói ── */
+.hero-track {
+  height: 1000vh;
+}
+.hero-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.hero-stage[data-hide~="s1"] [data-layer="s1"],
+.hero-stage[data-hide~="s2"] [data-layer="s2"],
+.hero-stage[data-hide~="doorIn"] [data-layer="doorIn"],
+.hero-stage[data-hide~="s2her"] [data-layer="s2her"],
+.hero-stage[data-hide~="s3"] [data-layer="s3"],
+.hero-stage[data-hide~="shafts"] [data-layer="shafts"],
+.hero-stage[data-hide~="her3"] [data-layer="her3"],
+.hero-stage[data-hide~="comm"] [data-layer="comm"],
+.hero-stage[data-hide~="grid"] [data-layer="grid"] {
+  visibility: hidden;
+}
+.song-card {
+  background: rgba(18, 13, 10, 0.6);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+@media (max-width: 759px) {
+  .hero-track {
+    height: 760vh;
+  }
+  .hero-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .hero-grid > :nth-child(n + 13) {
+    display: none;
+  }
+  /* Navegação por cenas em fileira, abaixo do cabeçalho, para não cobrir o título */
+  .scene-nav {
+    top: calc(var(--lb, 1) * 11vh + 76px) !important;
+    right: 50% !important;
+    transform: translateX(50%) !important;
+    flex-direction: row !important;
+    gap: 2px !important;
+  }
+  .scene-nav button {
+    padding: 6px 3px !important;
+    min-height: 44px !important;
+    flex-direction: column-reverse;
+    gap: 6px !important;
+  }
+}
+/* Versão leve: sem backdrop-filter */
+.hero-lite .song-card {
+  background: rgba(18, 13, 10, 0.88);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.hero-lite [data-blur] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 200ms !important;
+    animation-duration: 200ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
