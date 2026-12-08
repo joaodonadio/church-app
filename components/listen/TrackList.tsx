@@ -1,7 +1,7 @@
 "use client";
 
-// Painel da playlist atual: lista de prévias (30 s) com link para o YouTube.
-import { PLAYLISTS, trackKey, ytSearch } from "@/lib/content";
+// Painel da playlist atual: lista de faixas (gravação completa pelo player do YouTube).
+import { PLAYLISTS, trackKey, ytUrl } from "@/lib/content";
 import { useMusic } from "@/components/providers/AppProvider";
 
 const PLAY = "M7 4.5v15l13-7.5z";
@@ -59,7 +59,7 @@ export function TrackList() {
               <button
                 type="button"
                 onClick={() => toggle(key)}
-                aria-label={on ? `Pausar ${tr.t}` : `Tocar prévia de ${tr.t}`}
+                aria-label={on ? `Pausar ${tr.t}` : `Tocar ${tr.t}`}
                 className={`grid min-h-[60px] min-w-0 flex-1 cursor-pointer grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-3.5 rounded-lg border-0 px-2.5 py-3 text-left font-sans ${color} ${
                   current ? "bg-[rgba(255,240,220,.05)]" : "bg-transparent hover:bg-[rgba(255,240,220,.05)]"
                 }`}
@@ -82,10 +82,11 @@ export function TrackList() {
                 <span className="font-mono text-[13px] text-subtle">{tr.d}</span>
               </button>
               <a
-                href={ytSearch(tr)}
+                href={ytUrl(tr)}
                 target="_blank"
                 rel="noopener"
-                aria-label={`Ouvir ${tr.t} no YouTube`}
+                aria-label={`Abrir ${tr.t} no YouTube`}
+                title={`Abrir ${tr.t} no YouTube`}
                 className="inline-flex min-h-10 flex-none items-center rounded-full border border-[rgba(255,240,220,.2)] px-3 text-[13px] hover:border-[rgba(255,240,220,.5)]"
                 style={{ color: "#EDE4D6" }}
               >

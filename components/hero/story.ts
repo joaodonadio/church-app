@@ -17,7 +17,7 @@ export const SUBTITLES: [number, number, string][] = [
   [0.17, 0.245, "Sobe os degraus."],
   [0.255, 0.31, "As portas se abrem."],
   [0.345, 0.43, "Lá dentro, todos de pé. Cantam."],
-  [0.43, 0.565, "Toque num cartão para ouvir uma prévia."],
+  [0.43, 0.565, "Toque num cartão para ouvir a música."],
   [0.59, 0.66, "A luz dos vitrais. O coro, ao fundo."],
   [0.66, 0.735, "Ela entra na fila e chega ao padre."],
   [0.87, 0.935, "Ela olha para baixo."],

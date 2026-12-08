@@ -71,7 +71,7 @@ export function SongCard({ playlistId, index, v, pass, align, style, static: isS
         <span style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
           <span className="sr-only">{on ? "Pausar " : "Ouvir "}</span>
           <span className="font-mono" style={{ fontSize: 11, letterSpacing: ".1em", textTransform: "uppercase", color: "#DCD2C5" }}>
-            Prévia · {pl.nome}
+            {pl.nome}
           </span>
           <span style={{ fontSize: 17, fontWeight: 600, lineHeight: 1.2 }}>{tr.t}</span>
         </span>

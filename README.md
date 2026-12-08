@@ -20,7 +20,7 @@ Feita para quem não pode ir à igreja hoje: idosos, doentes, quem mora longe, q
 |---|---|
 | **História em 6 cenas** | Chegada · A porta · A nave e as músicas · O altar · A comunhão · O olhar para baixo. Uma rolagem de 1000vh (760vh no celular) controla tudo: câmera, paralaxe, portas, luz dos vitrais, poeira, velas. |
 | **Assista** | Missa em destaque, fileiras com cards que expandem e mostram os capítulos, "Momentos da missa", player em diálogo (`youtube-nocookie`), modo cinema, Esc para fechar. |
-| **Ouça** | 6 playlists, prévias de 30 s geradas no navegador (Web Audio: acordes + reverb), link para a gravação completa no YouTube, mini-player fixo. A música abaixa 88% durante a comunhão. |
+| **Ouça** | 6 playlists, músicas completas pelo YouTube IFrame Player API (player oficial, canais dos artistas), link para o vídeo no YouTube, mini-player fixo. A música abaixa 88% durante a comunhão. |
 | **Ao vivo** | Contagem regressiva para a próxima missa pelos horários reais, botão da transmissão ao vivo e lembrete 10 min antes. |
 | **Tempo litúrgico** | A cor do site (`--tempo`) muda sozinha: Advento, Natal, Tempo Comum, Quaresma, Páscoa e Pentecostes (Páscoa pelo algoritmo de Gauss/Meeus). |
 | **Acessibilidade** | Legendas da história em `aria-live`, navegação por cenas pelo teclado, foco visível, diálogo com foco preso, contraste AA. Com "reduzir movimento" ligado, a história vira 6 quadros empilhados, sem animação. |
@@ -29,7 +29,7 @@ Feita para quem não pode ir à igreja hoje: idosos, doentes, quem mora longe, q
 
 ## Tecnologias
 
-Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · GSAP + ScrollTrigger · Lenis · Web Audio API ·
+Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · GSAP + ScrollTrigger · Lenis · YouTube IFrame Player API ·
 YouTube Data API v3 · Vitest · Vercel.
 
 Fontes: Instrument Serif (títulos), Hanken Grotesk (texto), IBM Plex Mono (rótulos).
@@ -85,7 +85,7 @@ components/
 lib/
   liturgical.ts            tempo litúrgico pela data
   schedule.ts              horários reais → próxima missa
-  audio.ts                 prévias com Web Audio (com ducking na comunhão)
+  audio.ts                 controle do player de música (com ducking na comunhão)
   youtube.ts               API do YouTube, capítulos, títulos
 public/
   ilu/                     ilustrações SVG da igreja (camadas)
@@ -138,4 +138,6 @@ modelada a partir das fotos (fSpy + projeção de câmera) antes de renderizar.
 ## Licença
 
 Código sob licença [MIT](LICENSE). Os vídeos pertencem ao canal @nsfatimasc e as músicas citadas aos
-seus autores; o site só abre as gravações no YouTube.
+seus autores; o site só toca as gravações pelo player oficial do YouTube.
+
+Uma ideia de João Victor Donadio.

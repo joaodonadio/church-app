@@ -17,7 +17,7 @@ const PERGUNTAS = [
   },
   {
     p: "Enxergo pouco. Dá para aumentar a letra?",
-    r: "Sim. O site respeita o tamanho de letra do seu aparelho, funciona com o teclado e com leitores de tela, e a animação fica parada se o seu aparelho pedir menos movimento.",
+    r: "Sim. O site não tem botão próprio para isso: use o zoom do navegador (Ctrl e + no computador, ou abra e afaste dois dedos na tela do celular). O site também acompanha o tamanho de letra configurado no aparelho, funciona com o teclado e com leitores de tela, e a animação fica parada se o seu aparelho pedir menos movimento.",
   },
 ];
 

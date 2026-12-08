@@ -17,10 +17,48 @@ existem, são aproximadas e o site avisa.
 
 ## Músicas
 
-As prévias de 30 segundos são **trechos instrumentais gerados no navegador** (Web Audio API), não
-gravações. As músicas citadas (Thiago Brado, Pe. Marcelo Rossi, Aline Barros, cantos gregorianos,
-Schubert, Mozart, Taizé e outras) pertencem aos seus autores e intérpretes; o botão "YouTube ↗" só
-abre uma busca no YouTube.
+As músicas tocam **completas pelo player oficial do YouTube** (YouTube IFrame Player API,
+`youtube-nocookie.com`, player visível), a partir de vídeos publicados nos canais oficiais dos artistas
+ou das gravadoras. Nada é baixado, copiado ou hospedado aqui. Cada faixa abaixo leva ao vídeo de origem.
+As músicas pertencem aos seus autores e intérpretes.
+
+### Música para rezar
+
+- **Minha Essência** — Thiago Brado — https://www.youtube.com/watch?v=bklas0_vUg4
+- **Noites Traiçoeiras** — Pe. Marcelo Rossi — https://www.youtube.com/watch?v=49META_quRw
+- **Segura na Mão de Deus** — Pe. Marcelo Rossi — https://www.youtube.com/watch?v=tUXDn9lvxpM
+- **Ressuscita-me** — Aline Barros — https://www.youtube.com/watch?v=dc6oADkbQSw
+
+### Missa de domingo
+
+- **Senhor, tende piedade** — Ato penitencial · Fr. José Luiz — https://www.youtube.com/watch?v=e0fq1CDoAMY
+- **Glória a Deus nas alturas** — Santa Missa Jovem — https://www.youtube.com/watch?v=iDGywihPsKw
+- **Aleluia** — Aclamação ao Evangelho · Capella — https://www.youtube.com/watch?v=tSj_3HFw6R4
+- **Santo** — Pe. Marcelo Rossi — https://www.youtube.com/watch?v=0Qbb1GkuV3g
+- **Cordeiro de Deus** — Capella — https://www.youtube.com/watch?v=bhIvPGbSUgA
+
+### Advento
+
+- **Rorate Caeli** — Canto gregoriano · Harpa Dei — https://www.youtube.com/watch?v=6VdF6xsMxhk
+- **Ó Vem, Emanuel** — Coro Edipaul · Paulinas — https://www.youtube.com/watch?v=FZ1Z_0I7kxE
+- **Magnificat** — Ir. Kelly Patrícia — https://www.youtube.com/watch?v=PoOva8bPesg
+
+### Com Nossa Senhora
+
+- **A Treze de Maio** — Ir. Kelly Patrícia — https://www.youtube.com/watch?v=az01PpnBaaI
+- **Salve Rainha** — Ana Lúcia e Eugênio Jorge · Canção Nova — https://www.youtube.com/watch?v=WyLyd96xDAE
+- **Ave Maria** — Schubert · Luciano Pavarotti — https://www.youtube.com/watch?v=XpYGgtrMTYs
+
+### Adoração
+
+- **Adoro Te Devote** — Canto gregoriano · Juliano Ravanello — https://www.youtube.com/watch?v=BzTaoPzStNI
+- **Tantum Ergo** — Canto gregoriano · Verbum Gloriae — https://www.youtube.com/watch?v=jaZ6qWeErnk
+- **Ave Verum Corpus** — Mozart · King's College Choir — https://www.youtube.com/watch?v=pscsAvGjQI0
+
+### Para dormir em paz
+
+- **Salve Regina** — Canto gregoriano · Juliano Ravanello — https://www.youtube.com/watch?v=XqL3GxSkuDg
+- **Nada te Turbe** — Taizé — https://www.youtube.com/watch?v=CfFm72k-6DE
 
 ## Ilustrações
 

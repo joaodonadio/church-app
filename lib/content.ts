@@ -108,50 +108,43 @@ export const GRID_TILES: { thumb: ThumbKey; label: string }[] = [
   ["vitralE", "Leituras"], ["coro", "Coro"], ["torre", "Bênção"], ["piso", "Homilia"], ["teto", "Todos os Santos"],
 ].map(([thumb, label]) => ({ thumb: thumb as ThumbKey, label }));
 
-export type Track = { t: string; a: string; d: string; /** transposição em semitons */ k: number; /** índice da progressão de acordes */ g: number };
+export type Track = { t: string; a: string; d: string; /** id do vídeo oficial no YouTube */ yt: string };
 export type Playlist = { id: string; nome: string; desc: string; thumb: ThumbKey; tint: string; tracks: Track[] };
 
+// Gravações completas, de canais oficiais dos artistas ou gravadoras (todas permitem tocar fora do YouTube).
 export const PLAYLISTS: Playlist[] = [
   { id: "rezar", nome: "Música para rezar", desc: "Calma, sem pressa. Para o terço, a leitura e o silêncio.", thumb: "rosacea", tint: "var(--tempo)", tracks: [
-    { t: "Minha Essência", a: "Thiago Brado", d: "4:43", k: 0, g: 0 },
-    { t: "Noites Traiçoeiras", a: "Pe. Marcelo Rossi", d: "4:05", k: -3, g: 1 },
-    { t: "Segura na Mão de Deus", a: "Canto tradicional", d: "3:30", k: 2, g: 2 },
-    { t: "Ressuscita-me", a: "Aline Barros", d: "5:10", k: -5, g: 3 },
+    { t: "Minha Essência", a: "Thiago Brado", d: "6:22", yt: "bklas0_vUg4" },
+    { t: "Noites Traiçoeiras", a: "Pe. Marcelo Rossi", d: "4:11", yt: "49META_quRw" },
+    { t: "Segura na Mão de Deus", a: "Pe. Marcelo Rossi", d: "4:44", yt: "tUXDn9lvxpM" },
+    { t: "Ressuscita-me", a: "Aline Barros", d: "4:53", yt: "dc6oADkbQSw" },
   ] },
   { id: "domingo", nome: "Missa de domingo", desc: "Os cantos de cada parte da missa.", thumb: "nave", tint: "#8E2A2A", tracks: [
-    { t: "Senhor, tende piedade", a: "Ordinário da missa", d: "2:41", k: 0, g: 2 },
-    { t: "Glória a Deus nas alturas", a: "Ordinário da missa", d: "3:36", k: 2, g: 0 },
-    { t: "Aleluia", a: "Aclamação ao Evangelho", d: "1:58", k: 5, g: 3 },
-    { t: "Santo", a: "Ordinário da missa", d: "2:12", k: -2, g: 0 },
-    { t: "Cordeiro de Deus", a: "Ordinário da missa", d: "2:50", k: -4, g: 1 },
+    { t: "Senhor, tende piedade", a: "Ato penitencial · Fr. José Luiz", d: "1:35", yt: "e0fq1CDoAMY" },
+    { t: "Glória a Deus nas alturas", a: "Santa Missa Jovem", d: "2:29", yt: "iDGywihPsKw" },
+    { t: "Aleluia", a: "Aclamação ao Evangelho · Capella", d: "1:28", yt: "tSj_3HFw6R4" },
+    { t: "Santo", a: "Pe. Marcelo Rossi", d: "2:38", yt: "0Qbb1GkuV3g" },
+    { t: "Cordeiro de Deus", a: "Capella", d: "1:06", yt: "bhIvPGbSUgA" },
   ] },
   { id: "advento", nome: "Advento", desc: "Esperar com o coração aceso.", thumb: "fachada", tint: "#7B4FB8", tracks: [
-    { t: "Rorate Caeli", a: "Canto gregoriano", d: "3:20", k: -3, g: 1 },
-    { t: "Ó Vem, Emanuel", a: "Hino tradicional", d: "3:55", k: -1, g: 2 },
-    { t: "Magnificat", a: "Cântico de Maria", d: "4:30", k: 3, g: 0 },
+    { t: "Rorate Caeli", a: "Canto gregoriano · Harpa Dei", d: "4:07", yt: "6VdF6xsMxhk" },
+    { t: "Ó Vem, Emanuel", a: "Coro Edipaul · Paulinas", d: "3:47", yt: "FZ1Z_0I7kxE" },
+    { t: "Magnificat", a: "Ir. Kelly Patrícia", d: "3:33", yt: "PoOva8bPesg" },
   ] },
   { id: "marianas", nome: "Com Nossa Senhora", desc: "Cantos marianos, a Salve Rainha e a Ave-Maria.", thumb: "mosaico", tint: "#1F4E8C", tracks: [
-    { t: "A Treze de Maio", a: "Hino de Fátima", d: "3:10", k: 0, g: 3 },
-    { t: "Salve Rainha", a: "Canto tradicional", d: "2:46", k: -2, g: 1 },
-    { t: "Ave Maria", a: "Franz Schubert", d: "5:12", k: -5, g: 0 },
+    { t: "A Treze de Maio", a: "Ir. Kelly Patrícia", d: "8:42", yt: "az01PpnBaaI" },
+    { t: "Salve Rainha", a: "Ana Lúcia e Eugênio Jorge · Canção Nova", d: "3:20", yt: "WyLyd96xDAE" },
+    { t: "Ave Maria", a: "Schubert · Luciano Pavarotti", d: "3:34", yt: "XpYGgtrMTYs" },
   ] },
   { id: "adoracao", nome: "Adoração", desc: "Para ficar um tempo diante do altar.", thumb: "hostia", tint: "#B8862E", tracks: [
-    { t: "Adoro Te Devote", a: "Canto gregoriano", d: "3:42", k: -3, g: 1 },
-    { t: "Tantum Ergo", a: "Canto gregoriano", d: "2:58", k: 0, g: 2 },
-    { t: "Ave Verum Corpus", a: "W. A. Mozart", d: "3:05", k: 2, g: 0 },
+    { t: "Adoro Te Devote", a: "Canto gregoriano · Juliano Ravanello", d: "6:13", yt: "BzTaoPzStNI" },
+    { t: "Tantum Ergo", a: "Canto gregoriano · Verbum Gloriae", d: "2:20", yt: "jaZ6qWeErnk" },
+    { t: "Ave Verum Corpus", a: "Mozart · King's College Choir", d: "3:08", yt: "pscsAvGjQI0" },
   ] },
   { id: "noite", nome: "Para dormir em paz", desc: "Órgão suave e coral baixinho.", thumb: "piso", tint: "#0E2E5B", tracks: [
-    { t: "Salve Regina", a: "Canto gregoriano (Completas)", d: "7:10", k: -7, g: 1 },
-    { t: "Nada te Turbe", a: "Taizé", d: "8:02", k: -5, g: 3 },
+    { t: "Salve Regina", a: "Canto gregoriano · Juliano Ravanello", d: "2:34", yt: "XqL3GxSkuDg" },
+    { t: "Nada te Turbe", a: "Taizé", d: "4:48", yt: "CfFm72k-6DE" },
   ] },
-];
-
-/** Progressões de acordes (semitons relativos) para as prévias de 30 s. */
-export const PROGRESSIONS: number[][][] = [
-  [[0, 7, 16, 19], [-3, 4, 12, 16], [-7, 0, 9, 12], [-5, 2, 11, 14]],
-  [[-3, 4, 12, 15], [-7, 0, 9, 12], [-12, -5, 7, 12], [-5, 2, 10, 14]],
-  [[0, 7, 12, 16], [-7, 0, 9, 16], [-5, 2, 11, 17], [0, 7, 12, 19]],
-  [[-7, 0, 9, 16], [0, 7, 12, 16], [-5, 2, 7, 14], [-3, 4, 12, 16]],
 ];
 
 /** Cartões de música na nave (cena 3): [playlist, faixa] */
@@ -164,8 +157,8 @@ export function trackOf(key: string) {
   const i = Math.min(Number(si) || 0, pl.tracks.length - 1);
   return { pl, tr: pl.tracks[i], i };
 }
-/** Busca a música dentro do canal da paróquia (os cantos estão nas missas transmitidas). */
-export const ytSearch = (tr: Track) => `https://www.youtube.com/${CHANNEL_HANDLE}/search?query=` + encodeURIComponent(tr.t);
+/** Abre a gravação no YouTube. */
+export const ytUrl = (tr: Track) => `https://www.youtube.com/watch?v=${tr.yt}`;
 
 /** "18:40" ou "1:02:05" → segundos */
 export function toSeconds(t: string): number {

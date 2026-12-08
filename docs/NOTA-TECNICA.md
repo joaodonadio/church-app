@@ -8,7 +8,7 @@ Objetivo da versão final: ultra-realismo estilo página de produto da Apple —
 - **GSAP + ScrollTrigger** (pin + scrub) e **Lenis** (rolagem suave)
 - **Canvas 2D** desenhando quadros de uma sequência de imagens (AVIF/WebP), pré-carregada em lotes
 - **YouTube IFrame Player API** (`youtube-nocookie.com`) — canal `@nsfatimasc`, channel id `UCtoMvMObTAvN228cmQoBSDA`
-- Áudio: Web Audio API para prévias; gravações completas sempre abertas no YouTube (sem hospedar música com direitos)
+- Músicas: YouTube IFrame Player API; gravações completas tocam no player oficial do YouTube (canais oficiais dos artistas), sem hospedar nem baixar música com direitos
 
 ## Pipeline 3D (Blender 4.x ou Unreal 5)
 1. **Modelagem** a partir das fotos (fachada, entrada, nave). fSpy para casar câmera com as fotos; modelar em blocos e projetar textura (camera projection) para as superfícies vistas de frente.

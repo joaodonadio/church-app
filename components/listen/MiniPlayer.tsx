@@ -1,9 +1,11 @@
 "use client";
 
-// Mini-player fixo no rodapé: acompanha as prévias da seção Ouça.
-import { useSyncExternalStore } from "react";
-import { PREVIEW_SECONDS, useMusic } from "@/components/providers/AppProvider";
-import { thumb, trackOf } from "@/lib/content";
+// Mini-player fixo no rodapé: a música toca completa no player do YouTube, que fica visível
+// acima dos controles (as regras do YouTube pedem o vídeo à mostra, com pelo menos 200×200 px).
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useMusic } from "@/components/providers/AppProvider";
+import { audio } from "@/lib/audio";
+import { thumb, trackOf, ytUrl } from "@/lib/content";
 import { useHeroState } from "@/lib/heroStore";
 
 const MOBILE_QUERY = "(max-width: 759px)";
@@ -21,10 +23,18 @@ const PREV = "M6 5h2v14H6zM20 5v14L9 12z";
 const NEXT = "M16 5h2v14h-2zM4 5v14l11-7z";
 
 const DEFAULT_COVER = thumb("rosacea");
-const p2 = (n: number) => String(n).padStart(2, "0");
+const clock = (sec: number) => {
+  const s = Math.max(0, Math.floor(sec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
 
 export function MiniPlayer() {
-  const { track, playing, elapsed, volume, toggle, pause, skip, setVolume } = useMusic();
+  const { track, playing, elapsed, duration, volume, blocked, toggle, pause, stop, skip, setVolume } = useMusic();
+  const host = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    audio.mount(host.current);
+    return () => audio.mount(null);
+  }, []);
   const { pastHero } = useHeroState();
   const isMobile = useSyncExternalStore(subscribeMobile, getMobile, getServerMobile);
 
@@ -32,11 +42,8 @@ export function MiniPlayer() {
   const info = track ? trackOf(track) : null;
   const cover = info ? thumb(info.pl.thumb) : DEFAULT_COVER;
   const title = info ? info.tr.t : "Escolha uma música";
-  const sub = info ? `${info.pl.nome} · ${info.tr.a}` : "Toque uma prévia na seção Ouça";
-
-  const shown = Math.min(elapsed, PREVIEW_SECONDS);
-  const prog = `${(shown / PREVIEW_SECONDS) * 100}%`;
-  const t0 = `0:${p2(Math.floor(elapsed))}`;
+  const sub = info ? `${info.tr.a} · ${info.pl.nome}` : "Toque uma música na seção Ouça";
+  const prog = `${duration ? Math.min(100, (elapsed / duration) * 100) : 0}%`;
 
   return (
     <div
@@ -53,6 +60,36 @@ export function MiniPlayer() {
         boxShadow: "0 0 0 1px rgba(255,240,220,.12),0 20px 50px rgba(0,0,0,.5)",
       }}
     >
+      {/* Player do YouTube (visível enquanto há música) */}
+      <div
+        className="absolute right-0 bottom-[calc(100%+10px)] overflow-hidden rounded-[14px] bg-black"
+        style={{
+          width: isMobile ? 220 : 356,
+          height: 200,
+          visibility: track ? "visible" : "hidden",
+          boxShadow: "0 0 0 1px rgba(255,240,220,.14),0 16px 40px rgba(0,0,0,.55)",
+        }}
+      >
+        <div ref={host} className="h-full w-full" />
+        {blocked && info && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[rgba(12,10,8,.92)] p-4 text-center text-sm">
+            <span>O dono deste vídeo só permite tocar no YouTube.</span>
+            <a href={ytUrl(info.tr)} target="_blank" rel="noopener noreferrer" className="font-semibold text-tempo-soft underline">
+              Abrir no YouTube ↗
+            </a>
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={stop}
+          aria-label="Fechar o player de música"
+          title="Fechar"
+          className="absolute top-1.5 right-1.5 grid h-8 w-8 cursor-pointer place-items-center rounded-full border-0 bg-[rgba(12,10,8,.75)] text-lg leading-none text-[#F7F1E8]"
+        >
+          ×
+        </button>
+      </div>
+
       {/* Capa + título */}
       <div className="flex min-w-0 items-center gap-3">
         <span
@@ -111,11 +148,11 @@ export function MiniPlayer() {
         </div>
         {!isMobile && (
           <div className="flex w-full items-center gap-2.5 font-mono text-[11px] text-subtle">
-            <span>{t0}</span>
+            <span>{clock(elapsed)}</span>
             <span className="h-[3px] flex-1 overflow-hidden rounded-[3px] bg-[rgba(255,240,220,.14)]">
               <span className="block h-full bg-tempo-soft transition-[width] duration-500 ease-linear" style={{ width: prog }} />
             </span>
-            <span>Prévia 0:30</span>
+            <span>{clock(duration)}</span>
           </div>
         )}
       </div>

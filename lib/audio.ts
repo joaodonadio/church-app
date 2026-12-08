@@ -1,132 +1,147 @@
-// Prévias de 30 s geradas com Web Audio: acordes (seno + triângulo) com reverb de
-// convolução e passa-baixa. "Ducking": a música abaixa 88% durante a comunhão.
-import { PROGRESSIONS, type Track } from "./content";
+// Player de música: toca a gravação completa pelo player oficial do YouTube (IFrame Player API).
+// O player fica visível no mini-player (as regras do YouTube pedem pelo menos 200×200 px e proíbem
+// tocar só o áudio escondido). Nada é baixado: o vídeo vem direto do YouTube.
 
-const midiHz = (n: number) => 440 * Math.pow(2, (n - 69) / 12);
+type YTPlayer = {
+  loadVideoById(id: string): void;
+  playVideo(): void;
+  pauseVideo(): void;
+  stopVideo(): void;
+  setVolume(v: number): void;
+  getCurrentTime(): number;
+  getDuration(): number;
+  destroy(): void;
+};
+type YTNamespace = { Player: new (el: HTMLElement, opts: object) => YTPlayer };
+type YTWindow = Window & { YT?: YTNamespace; onYouTubeIframeAPIReady?: () => void };
 
-class AudioEngine {
-  private ac: AudioContext | null = null;
-  private master: GainNode | null = null;
-  private bus: GainNode | null = null;
-  private timer: ReturnType<typeof setInterval> | null = null;
-  private volume = 0.7;
+/** Estados do player do YouTube */
+export const YT_STATE = { UNSTARTED: -1, ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 } as const;
+
+type Listener = { onState?: (state: number) => void; onError?: (code: number) => void };
+
+class MusicEngine {
+  private player: YTPlayer | null = null;
+  private ready = false;
+  private loading: Promise<void> | null = null;
+  private host: HTMLElement | null = null;
+  private current: string | null = null;
+  private pending: string | null = null;
+  private vol = 0.7;
   private duck = 0;
-  private playing = false;
+  private sent = -1;
+  listener: Listener = {};
 
-  private ensure(): boolean {
-    if (this.ac) return true;
-    if (typeof window === "undefined") return false;
-    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AC) return false;
-    const ac = (this.ac = new AC());
-    this.master = ac.createGain();
-    this.master.gain.value = 0;
-    const comp = ac.createDynamicsCompressor();
-    this.master.connect(comp);
-    comp.connect(ac.destination);
-    // Resposta de impulso sintética (ruído com decaimento) → reverb de igreja
-    const len = (ac.sampleRate * 3.4) | 0;
-    const buf = ac.createBuffer(2, len, ac.sampleRate);
-    for (let c = 0; c < 2; c++) {
-      const d = buf.getChannelData(c);
-      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.4);
+  /** Onde o player fica na página (o mini-player chama isto ao montar). */
+  mount(el: HTMLElement | null) {
+    this.host = el;
+  }
+
+  /** Carrega a API do YouTube e cria o player (sem tocar nada). Pode ser chamado várias vezes. */
+  init(): Promise<void> {
+    if (this.loading) return this.loading;
+    if (typeof window === "undefined" || !this.host) return Promise.resolve();
+    const w = window as YTWindow;
+    this.loading = new Promise<void>((resolve) => {
+      const create = () => {
+        const slot = document.createElement("div");
+        this.host!.replaceChildren(slot);
+        this.player = new w.YT!.Player(slot, {
+          width: "100%",
+          height: "100%",
+          playerVars: { playsinline: 1, rel: 0, modestbranding: 1, origin: location.origin },
+          events: {
+            onReady: () => {
+              this.ready = true;
+              this.applyVolume(true);
+              if (this.pending) {
+                const id = this.pending;
+                this.pending = null;
+                this.load(id);
+              }
+              resolve();
+            },
+            onStateChange: (e: { data: number }) => this.listener.onState?.(e.data),
+            onError: (e: { data: number }) => this.listener.onError?.(e.data),
+          },
+        });
+      };
+      if (w.YT?.Player) return create();
+      const prev = w.onYouTubeIframeAPIReady;
+      w.onYouTubeIframeAPIReady = () => {
+        prev?.();
+        create();
+      };
+      const s = document.createElement("script");
+      s.src = "https://www.youtube.com/iframe_api";
+      s.async = true;
+      document.head.appendChild(s);
+    });
+    return this.loading;
+  }
+
+  private load(id: string) {
+    this.current = id;
+    this.player!.loadVideoById(id); // começa a tocar sozinho
+  }
+
+  /** Toca o vídeo (do começo, se for outro; continua de onde parou, se for o mesmo). */
+  play(id: string): boolean {
+    if (typeof window === "undefined" || !this.host) return false;
+    if (!this.ready) {
+      this.pending = id;
+      void this.init();
+      return true;
     }
-    const conv = ac.createConvolver();
-    conv.buffer = buf;
-    const wet = ac.createGain();
-    wet.gain.value = 0.7;
-    const lp = ac.createBiquadFilter();
-    lp.type = "lowpass";
-    lp.frequency.value = 1900;
-    this.bus = ac.createGain();
-    this.bus.connect(lp);
-    lp.connect(this.master);
-    lp.connect(conv);
-    conv.connect(wet);
-    wet.connect(this.master);
-    return true;
-  }
-
-  private chord(notes: number[]) {
-    const ac = this.ac!, t = ac.currentTime, g = ac.createGain();
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.12, t + 1.2);
-    g.gain.setTargetAtTime(0, t + 3.4, 1.2);
-    g.connect(this.bus!);
-    notes.forEach((n, i) =>
-      ([["sine", 1, 0.7], ["triangle", 1.004, 0.25]] as const).forEach(([type, detune, level]) => {
-        const o = ac.createOscillator(), og = ac.createGain();
-        o.type = type;
-        o.frequency.value = midiHz(n) * detune;
-        og.gain.value = level / (1 + i * 0.4);
-        o.connect(og);
-        og.connect(g);
-        o.start(t);
-        o.stop(t + 9);
-      }),
-    );
-    // "sino" agudo
-    const o = ac.createOscillator(), bg = ac.createGain();
-    o.type = "sine";
-    o.frequency.value = midiHz(notes[notes.length - 1] + 12);
-    bg.gain.setValueAtTime(0, t + 0.4);
-    bg.gain.linearRampToValueAtTime(0.05, t + 0.45);
-    bg.gain.exponentialRampToValueAtTime(0.0001, t + 3);
-    o.connect(bg);
-    bg.connect(this.bus!);
-    o.start(t + 0.4);
-    o.stop(t + 3.2);
-  }
-
-  private applyGain() {
-    if (!this.ac || !this.master) return;
-    const target = this.playing ? this.volume * (1 - 0.88 * this.duck) * 0.9 : 0;
-    this.master.gain.setTargetAtTime(target, this.ac.currentTime, 0.25);
-  }
-
-  /** Começa a tocar a prévia da faixa. Retorna false se o navegador não tiver Web Audio. */
-  play(track: Track): boolean {
-    if (!this.ensure()) return false;
-    void this.ac!.resume();
-    if (this.timer) clearInterval(this.timer);
-    const prog = PROGRESSIONS[track.g] ?? PROGRESSIONS[0];
-    const base = 55 + track.k;
-    let n = 0;
-    const step = () => {
-      this.chord(prog[n % prog.length].map((x) => x + base));
-      n++;
-    };
-    step();
-    this.timer = setInterval(step, 3600);
-    this.playing = true;
-    this.applyGain();
+    if (this.current === id) this.player!.playVideo();
+    else this.load(id);
     return true;
   }
 
   pause() {
-    if (this.timer) clearInterval(this.timer);
-    this.timer = null;
-    this.playing = false;
-    this.applyGain();
+    this.pending = null;
+    if (this.ready) this.player!.pauseVideo();
   }
 
+  stop() {
+    this.pending = null;
+    this.current = null;
+    if (this.ready) this.player!.stopVideo();
+  }
+
+  /** 0..1 */
   setVolume(v: number) {
-    this.volume = v;
-    this.applyGain();
+    this.vol = v;
+    this.applyVolume();
   }
 
-  /** 0 = normal, 1 = abaixa 88% (comunhão). Chamado pelo herói a cada quadro. */
+  /** Abaixa o som na comunhão (0 = normal, 1 = quase mudo). Chamado a cada quadro da história. */
   setDuck(d: number) {
-    if (Math.abs(d - this.duck) < 0.005) return;
     this.duck = d;
-    this.applyGain();
+    this.applyVolume();
+  }
+
+  private applyVolume(force = false) {
+    if (!this.ready) return;
+    const v = Math.round(100 * this.vol * (1 - 0.88 * this.duck));
+    if (!force && v === this.sent) return;
+    this.sent = v;
+    this.player!.setVolume(v);
+  }
+
+  /** Posição e duração em segundos */
+  time(): { t: number; d: number } {
+    if (!this.ready) return { t: 0, d: 0 };
+    return { t: this.player!.getCurrentTime() || 0, d: this.player!.getDuration() || 0 };
   }
 
   dispose() {
-    this.pause();
-    void this.ac?.close();
-    this.ac = null;
+    this.player?.destroy();
+    this.player = null;
+    this.ready = false;
+    this.loading = null;
+    this.current = null;
   }
 }
 
-export const audio = new AudioEngine();
+export const audio = new MusicEngine();

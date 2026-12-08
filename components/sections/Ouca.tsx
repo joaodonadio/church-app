@@ -1,4 +1,4 @@
-// Seção Ouça: playlists e lista de prévias. O MiniPlayer é renderizado na página, não aqui.
+// Seção Ouça: playlists e lista de faixas. O MiniPlayer é renderizado na página, não aqui.
 import { Playlists } from "@/components/listen/Playlists";
 import { TrackList } from "@/components/listen/TrackList";
 
@@ -24,8 +24,9 @@ export function Ouca() {
           </h2>
         </div>
         <p className="m-0 max-w-[520px] text-[18px] leading-[1.6] text-pretty text-muted">
-          Os cantos de cada parte da missa e músicas calmas para o terço. Toque uma prévia (trecho instrumental gerado
-          aqui) ou abra a gravação completa no YouTube. O mini-player acompanha você pela página.
+          Os cantos de cada parte da missa e músicas calmas para o terço. As músicas tocam completas, no player oficial
+          do YouTube, a partir dos canais dos próprios artistas (como Pe. Marcelo Rossi e Thiago Brado). O mini-player
+          acompanha você pela página.
         </p>
       </div>
 
