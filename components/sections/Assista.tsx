@@ -57,7 +57,7 @@ export function Assista({ data }: { data: VideosPayload }) {
             Vídeo real do canal da paróquia
           </span>
           <h3 className="m-0 font-serif text-[clamp(40px,5vw,72px)] leading-[.98] font-normal">
-            Santa Missa · {destaque.titulo}
+            {destaque.kind ?? "Santa Missa"} · {destaque.titulo}
           </h3>
           <p className="m-0 text-base leading-normal text-[#DCD2C5]">
             {destaque.meta} · canal {CHANNEL_HANDLE} no YouTube
@@ -102,6 +102,9 @@ export function Assista({ data }: { data: VideosPayload }) {
         videos={data.domingo}
       />
       <Row title="Ao vivo e durante a semana" hint="A transmissão ao vivo abre direto no player" videos={data.semana} />
+      {data.homilias.length > 0 && (
+        <Row title="Homilias dominicais" hint={`Playlist do canal ${CHANNEL_HANDLE}`} videos={data.homilias} />
+      )}
 
       <div className="mt-[52px]">
         <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2 px-[clamp(20px,5vw,72px)]">

@@ -69,6 +69,8 @@ export type Video = {
   yt?: string;
   live?: boolean;
   titulo: string;
+  /** "Santa Missa", "Rosário, Laudes e Missa", "Homilia"… (do título do vídeo) */
+  kind?: string;
   meta: string;
   thumb: ThumbKey;
   tint: string;
@@ -162,7 +164,8 @@ export function trackOf(key: string) {
   const i = Math.min(Number(si) || 0, pl.tracks.length - 1);
   return { pl, tr: pl.tracks[i], i };
 }
-export const ytSearch = (tr: Track) => "https://www.youtube.com/results?search_query=" + encodeURIComponent(tr.t + " " + tr.a);
+/** Busca a música dentro do canal da paróquia (os cantos estão nas missas transmitidas). */
+export const ytSearch = (tr: Track) => `https://www.youtube.com/${CHANNEL_HANDLE}/search?query=` + encodeURIComponent(tr.t);
 
 /** "18:40" ou "1:02:05" → segundos */
 export function toSeconds(t: string): number {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanTitle, formatMeta, parseChapters } from "./youtube";
+import { cleanTitle, dateFromTitle, formatMeta, kindFromTitle, parseChapters, parseFeed } from "./youtube";
 
 describe("parseChapters", () => {
   it("lê capítulos da descrição", () => {
@@ -25,9 +25,30 @@ describe("formatMeta", () => {
   });
 });
 
-describe("cleanTitle", () => {
-  it("tira prefixos e datas", () => {
-    expect(cleanTitle("SANTA MISSA | 6º Domingo da Páscoa | 25/05/2025 - 19h30")).toBe("6º Domingo da Páscoa");
-    expect(cleanTitle("Missa das Bênçãos")).toBe("Missa das Bênçãos");
+// Títulos reais do canal @nsfatimasc
+describe("títulos do canal", () => {
+  it.each([
+    ["Santa Missa - 2º Domingo do Advento - 06/12/2026 - 19h30", "2º Domingo do Advento", "Santa Missa", "Dom, 6 dez 2026 · 19h30"],
+    ["Santa Missa - Imaculada Conceição da Bem-aventurada Virgem Maria, Solenidade - 08/12/26 - 12h", "Imaculada Conceição da Bem-aventurada Virgem Maria, Solenidade", "Santa Missa", "Ter, 8 dez 2026 · 12h"],
+    ["Missa e Rosário - Sábado 1ª Semana do Advento -  05/12/2026 5h30", "Sábado 1ª Semana do Advento", "Missa e Rosário", "Sáb, 5 dez 2026 · 5h30"],
+    ["Terço, Vésperas e Missa São Francisco Xavier, Presbítero, Memória- Quinta-feira 03/12/2026 - 17h30", "Terço, Vésperas e Missa São Francisco Xavier, Presbítero, Memória", "Santa Missa", "Qui, 3 dez 2026 · 17h30"],
+  ])("%s", (raw, titulo, kind, meta) => {
+    expect(cleanTitle(raw)).toBe(titulo);
+    expect(kindFromTitle(raw)).toBe(kind);
+    expect(formatMeta(dateFromTitle(raw)!)).toBe(meta);
+  });
+});
+
+describe("parseFeed", () => {
+  it("lê o feed RSS do YouTube", () => {
+    const xml = `<feed><entry><yt:videoId>abc123</yt:videoId><title>Santa Missa - Teste &amp; Paz - 06/12/2026 - 19h30</title>
+      <published>2026-12-07T01:00:00+00:00</published><media:group><media:thumbnail url="https://i.ytimg.com/vi/abc123/hqdefault.jpg" width="480" height="360"/>
+      <media:description>00:00 Entrada
+10:00 Leituras
+20:00 Evangelho</media:description></media:group></entry></feed>`;
+    const [v] = parseFeed(xml);
+    expect(v.id).toBe("abc123");
+    expect(v.title).toBe("Santa Missa - Teste & Paz - 06/12/2026 - 19h30");
+    expect(parseChapters(v.description)?.length).toBe(3);
   });
 });

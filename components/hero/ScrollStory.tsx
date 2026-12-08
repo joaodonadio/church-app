@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
@@ -16,8 +16,7 @@ import { HeroineNave, LightShafts, Scene3Nave } from "./Scene3Nave";
 import { Scene5Comunhao } from "./Scene5Comunhao";
 import { Scene6Grade } from "./Scene6Grade";
 import { HERO_CARD_LAYOUT, SongCard } from "./SongCard";
-import { StaticStory } from "./StaticStory";
-import { CINEMA, LITE, SCENES, computeVars, sceneAt, subtitleAt, type MotionMode } from "./story";
+import { CINEMA, LITE, REDUCED, SCENES, computeVars, sceneAt, subtitleAt, type MotionMode } from "./story";
 import type { FrameManifest } from "@/lib/frames";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -41,20 +40,10 @@ const INITIAL_HIDE = "s2 doorIn s2her s3 shafts her3 comm grid";
 
 type Particle = { x: number; y: number; r: number; s: number; o: number };
 
-export function ScrollStory(props: Props) {
-  const reduced = useMediaQuery("(prefers-reduced-motion: reduce)", false);
-  const hydrated = useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
-  if (hydrated && reduced) return <StaticStory {...props} />;
-  return <AnimatedStory {...props} />;
-}
-
-function AnimatedStory({ filaSvg, comunhaoSvg, frames }: Props) {
+export function ScrollStory({ filaSvg, comunhaoSvg, frames }: Props) {
   const mobile = useMediaQuery("(max-width: 759px)", false);
-  const mode: MotionMode = mobile ? LITE : CINEMA;
+  const reduced = useMediaQuery("(prefers-reduced-motion: reduce)", false);
+  const mode: MotionMode = reduced ? REDUCED : mobile ? LITE : CINEMA;
 
   const heroRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -74,18 +63,18 @@ function AnimatedStory({ filaSvg, comunhaoSvg, frames }: Props) {
     const hero = heroRef.current, stage = stageRef.current;
     if (!hero || !stage) return;
 
-    // ── Lenis (suavização) dirigido pelo ticker do GSAP ──
-    const lenis = new Lenis({ lerp: mode.lerp, anchors: true, autoRaf: false });
+    // ── Lenis (suavização) dirigido pelo ticker do GSAP — desligado em "reduzir movimento" ──
+    const lenis = mode.lerp < 1 ? new Lenis({ lerp: mode.lerp, anchors: true, autoRaf: false }) : null;
     lenisRef.current = lenis;
-    lenis.on("scroll", ScrollTrigger.update);
-    const raf = (time: number) => lenis.raf(time * 1000);
+    lenis?.on("scroll", ScrollTrigger.update);
+    const raf = (time: number) => lenis?.raf(time * 1000);
     gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
 
     // Diálogos abertos colocam a classe lenis-stopped no <html>
     const mo = new MutationObserver(() => {
-      if (document.documentElement.classList.contains("lenis-stopped")) lenis.stop();
-      else lenis.start();
+      if (document.documentElement.classList.contains("lenis-stopped")) lenis?.stop();
+      else lenis?.start();
     });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
@@ -160,7 +149,7 @@ function AnimatedStory({ filaSvg, comunhaoSvg, frames }: Props) {
         }
       }
       const gr = grainRef.current;
-      if (gr && !mode.lite && now - lastGrain > 70) {
+      if (gr && !mode.lite && mode.m > 0 && now - lastGrain > 70) {
         lastGrain = now;
         gr.style.backgroundPosition = `${(Math.random() * 200) | 0}px ${(Math.random() * 200) | 0}px`;
       }
@@ -193,7 +182,7 @@ function AnimatedStory({ filaSvg, comunhaoSvg, frames }: Props) {
       tween.kill();
       mo.disconnect();
       removeEventListener("resize", resize);
-      lenis.destroy();
+      lenis?.destroy();
       lenisRef.current = null;
     };
   }, [mode]);

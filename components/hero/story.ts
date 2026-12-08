@@ -39,6 +39,9 @@ export type MotionMode = {
 export const CINEMA: MotionMode = { m: 1, dust: 1, lerp: 0.085, blur: 1, lite: false };
 // Nota técnica: no celular, sem poeira em canvas, sem backdrop-filter, grão estático.
 export const LITE: MotionMode = { m: 0.85, dust: 0, lerp: 0.16, blur: 0, lite: true };
+// "Reduzir movimento" (igual ao modo "Reduzido" do protótipo): a história continua presa na tela e
+// avança com a rolagem, mas sem movimento de câmera, sem poeira, sem suavização e com grão parado.
+export const REDUCED: MotionMode = { m: 0, dust: 0, lerp: 1, blur: 0, lite: false };
 
 const C = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
 const io = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
